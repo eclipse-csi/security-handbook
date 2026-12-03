@@ -54,7 +54,7 @@ flowchart TD
     start["<b>Report arrives</b><br/>Reporter files a GitLab confidential issue<br/>or a GitHub private advisory"]:::start
     ef1["<b>EF Security Team:</b><br/>• confirms receipt (1 working day)<br/>• assigns the project security team<br/>• sets a 2-working-day due date"]:::ef
     d1{"Project security team responds<br/>within 2 working days?"}
-    ef2["<b>EF Security Team:</b><br/>• 30 days without activity: reminder<br/>• 1 week before the 3-month deadline: reminder<br/>• past the deadline: weekly review, escalation"]:::ef
+    ef2["<b>EF Security Team:</b><br/>• 30 days without activity: reminder<br/>• 2 weeks before the 3-month deadline: reminder<br/>• past the deadline: weekly review, escalation"]:::ef
     p1["<b>Project security team</b> acknowledges the reporter"]:::pst
     d2{"Project security team triages<br/>(report leaves vulnerability::unconfirmed)"}
     p2["<b>Project security team</b> explains<br/>to the reporter why it is rejected"]:::pst
@@ -242,7 +242,7 @@ Each step is tagged with who acts; see [Who's involved](#whos-involved) above.
 | Within 1 working day | EF Security Team confirms receipt and assigns the project security team |
 | Within 2 working days | The project security team's first response is due |
 | 30 days | The EF Security Team follows up if there has been no activity |
-| 1 week before the deadline | The EF Security Team sends a reminder that the deadline is approaching. If the fix will not be released in time, the project security team says so in the ticket and proposes a new date |
+| 2 weeks before the deadline | The EF Security Team sends a reminder that the deadline is approaching. If the fix will not be released in time, the project security team says so in the ticket and proposes a new date |
 | 3 months | **Foundation policy expects the vulnerability to be resolved.** Extensions may be granted by the EF Security Team |
 | After the deadline | The EF Security Team posts a reminder that the deadline has passed. Overdue reports are reviewed weekly by the EF Security Team and escalated per project through the Project Leadership Chain |
 | At release | Project security team files the CVE Publication Request; EF Security Team publishes the record, closes the tickets, and lifts confidentiality |
