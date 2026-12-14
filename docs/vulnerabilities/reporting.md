@@ -42,7 +42,7 @@ If the project has no SECURITY.md, if its GitHub repository does not offer "Repo
 
 **Email reporting has been deprecated.** A report sent by email is answered with a request to file it in one of the two channels above. The address is for contact and escalation only, not for filing reports.
 
-**These are the only channels.** Third-party bug bounty or vulnerability marketplace sites that list Eclipse Foundation projects have no relationship with the Foundation and do not pass submissions on to the projects; a finding submitted there is handled under that site's terms, not the Foundation's, and may become public or be sold before the project hears of it. See [Report vulnerabilities to Eclipse Foundation projects, not sorona.xyz](https://blogs.eclipse.org/post/mika%C3%ABl-barbero/report-vulnerabilities-eclipse-foundation-projects-not-soronaxyz). A reporter who has already submitted a finding to such a site should also report it through one of the channels above and say so, so that the fix and the disclosure can be planned with that in mind.
+**These are the only channels.** Third-party bug bounty or vulnerability marketplace sites that list Eclipse Foundation projects have no relationship with the Foundation and do not pass submissions on to the projects; a finding submitted there is handled under that site's terms, not the Foundation's, and may become public or be sold before the project hears of it. A reporter who has already submitted a finding to such a site should also report it through one of the channels above and say so, so that the fix and the disclosure can be planned with that in mind.
 
 ## Writing the report
 
