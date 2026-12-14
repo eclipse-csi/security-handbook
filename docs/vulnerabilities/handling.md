@@ -142,6 +142,7 @@ Each step is tagged with who acts; see [Who's involved](#whos-involved) above.
    - A crash on bad input from a trusted caller is a bug, not a vulnerability. The same crash on input from an untrusted source crosses a trust boundary and is one.
    - A vulnerability **in a dependency** is a vulnerability in the project too: treat it as confirmed and keep it embargoed until the version is bumped. It does not get its own CVE; the advisory references the dependency's existing ID.
    - A vulnerability in an **unsupported or end-of-life version** is still considered a vulnerability and cannot be dismissed on the mere fact that the version is no longer maintained.
+   - A report against an **archived or terminated project** is not assessed and does not get a CVE: the EF Security Team checks the report, makes the ticket public and closes it; see [Edge cases](#edge-cases).
 
    Whether a confirmed vulnerability gets a CVE is a separate question; see [Does this need a CVE?](#does-this-need-a-cve)
 
@@ -177,12 +178,15 @@ Each step is tagged with who acts; see [Who's involved](#whos-involved) above.
    | Project name | required |
    | Project ID | required |
    | Versions affected | required |
+   | Package URL | required where the project publishes packages (see below) |
    | CWE | required |
    | CVSS | required |
    | Summary | required |
    | Links | required |
    | Credits | required (see below) |
    | CAPEC | optional, but strongly recommended |
+
+   **Package URL.** Give the Package URL of each affected package, next to the affected versions. A Package URL names the package the way the registry does, so that scanners and databases can match the CVE to what adopters have installed. One Package URL per affected package, without a version; the version ranges stay in *Versions affected*. Projects that publish no packages write *none* and name the product as usual.
 
    **Credits.** The reporter is credited by default, by the name they reported under. If the vulnerability was found by the Eclipse Foundation, the credit is **Eclipse Foundation Security Team**. Credit never goes in the CVE record description; that is a CVE program rule. People can additionally be credited in the project advisory. Rediscovery is not credited by default: where an issue has already been reported, credit goes to the first reporter.
 
@@ -255,7 +259,7 @@ Reminders are automated comments on the report that mention the project security
 
 ## Situations that come up
 
-**"We can't fix it; nobody's maintaining that part any more."** Say so early. Under the Security Policy this is a legitimate resolution, but only with a **risk analysis** explaining why a fix is not possible or desirable and what the exposure is. The vulnerability is still disclosed and still gets a CVE. What changes is the advisory: it tells adopters there is no fix and what to do instead, which is information they need.
+**"We can't fix it; nobody's maintaining that part any more."** Say so early. Under the Security Policy this is a legitimate resolution, but only with a **risk analysis** explaining why a fix is not possible or desirable and what the exposure is. The vulnerability is still disclosed and still gets a CVE, and the CVE record states that no fix is available. The advisory says the same and tells adopters what to do instead, which is information they need. This applies to active projects; an archived project does not get a CVE, see [Edge cases](#edge-cases).
 
 **"We'd rather not have a CVE at all."** That option does not exist, and declining removes the project's control over the record rather than protecting it. Once the issue is public, the CVE program requires a higher-level CNA to step in and assign within a short window. The record is then written by someone with no knowledge of the code, and correcting the description, affected versions or references means going through whoever owns it, or asking for a transfer first. Both are slow. **Having the Foundation assign it is the option that keeps the project in control of the narrative.**
 
@@ -320,6 +324,8 @@ The **EF Security Team** handles the CVE side: whether an ID is assigned, how ma
 | A documented non-default option changed by an authorised user | no | no |
 | A vulnerability only in a dependency, fixed by bumping a version | yes, in the dependency | the dependency's CVE, not a new one |
 | Being end-of-life, in itself | no | no |
+| A vulnerability in an archived or terminated project | not assessed | no; see [Edge cases](#edge-cases) |
+| An active project that cannot fix a vulnerability | yes | yes, with a note in the record that no fix is available |
 | Code that was never publicly available | — | no |
 | Deliberately vulnerable teaching or test code | — | no |
 | Leaked credentials, where nothing was tampered with | — | usually no; see [Situations that come up](#situations-that-come-up) |
@@ -333,7 +339,11 @@ The **EF Security Team** handles the CVE side: whether an ID is assigned, how ma
 
 **"We have no tagged releases; we commit straight to main."** It is still possible to identify affected code by commit or date, so this does not prevent a CVE. But tell the EF Security Team what adopters actually consume: a published artifact, a branch, a tag. If adopters have no released version to upgrade to, that is a problem worth solving independently of this report; a CVE that does not point to a fixed version is of little use to adopters.
 
-**"The project is archived."** Archived and end-of-life versions still get CVEs, tagged to show they are unsupported. The tag states exactly what the project wants adopters to know, that no fix is coming; declining a CVE states nothing. If a supported version is affected too, it is one CVE covering both, not two.
+**"The project is archived or terminated."** A report against an archived or terminated project is not assessed and does not get a CVE. The EF Security Team checks the report, does not assign a project security team or look into it further, tells the reporter, and makes the ticket public and closes it. There is nobody to fix the issue and no release for adopters to upgrade to; the public ticket is the record.
+
+**"The affected version is end-of-life."** An end-of-life version of an active project still gets a CVE, tagged to show the version is unsupported. If a supported version is affected too, it is one CVE covering both, not two.
+
+**"We can't fix it."** An _active_ project that cannot fix a vulnerability still gets a CVE, with a note in the record that no fix is available; see [Situations that come up](#situations-that-come-up).
 
 **"Nobody uses this."** Adoption does not define whether a vulnerability exists. If artifacts are publicly published, they are consumable by anyone, and a project cannot know all of its consumers.
 
