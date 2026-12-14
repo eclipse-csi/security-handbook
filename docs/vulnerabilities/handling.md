@@ -324,7 +324,7 @@ The **EF Security Team** handles the CVE side: whether an ID is assigned, how ma
 | A documented non-default option changed by an authorised user | no | no |
 | A vulnerability only in a dependency, fixed by bumping a version | yes, in the dependency | the dependency's CVE, not a new one |
 | Being end-of-life, in itself | no | no |
-| A vulnerability in an archived project | not assessed | no; see [Edge cases](#edge-cases) |
+| A vulnerability in an archived or terminated project | not assessed | no; see [Edge cases](#edge-cases) |
 | An active project that cannot fix a vulnerability | yes | yes, with a note in the record that no fix is available |
 | Code that was never publicly available | — | no |
 | Deliberately vulnerable teaching or test code | — | no |
