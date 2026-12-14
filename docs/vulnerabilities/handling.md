@@ -339,7 +339,7 @@ The **EF Security Team** handles the CVE side: whether an ID is assigned, how ma
 
 **"We have no tagged releases; we commit straight to main."** It is still possible to identify affected code by commit or date, so this does not prevent a CVE. But tell the EF Security Team what adopters actually consume: a published artifact, a branch, a tag. If adopters have no released version to upgrade to, that is a problem worth solving independently of this report; a CVE that does not point to a fixed version is of little use to adopters.
 
-**"The project is archived."** A report against an archived project is not assessed and does not get a CVE. The EF Security Team checks the report, does not assign a project security team or look into it further, tells the reporter, and makes the ticket public and closes it. There is nobody to fix the issue and no release for adopters to upgrade to; the public ticket is the record.
+**"The project is archived or terminated."** A report against an archived or terminated project is not assessed and does not get a CVE. The EF Security Team checks the report, does not assign a project security team or look into it further, tells the reporter, and makes the ticket public and closes it. There is nobody to fix the issue and no release for adopters to upgrade to; the public ticket is the record.
 
 **"The affected version is end-of-life."** An end-of-life version of an active project still gets a CVE, tagged to show the version is unsupported. If a supported version is affected too, it is one CVE covering both, not two.
 
