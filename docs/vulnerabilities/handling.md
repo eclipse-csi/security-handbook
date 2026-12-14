@@ -142,7 +142,7 @@ Each step is tagged with who acts; see [Who's involved](#whos-involved) above.
    - A crash on bad input from a trusted caller is a bug, not a vulnerability. The same crash on input from an untrusted source crosses a trust boundary and is one.
    - A vulnerability **in a dependency** is a vulnerability in the project too: treat it as confirmed and keep it embargoed until the version is bumped. It does not get its own CVE; the advisory references the dependency's existing ID.
    - A vulnerability in an **unsupported or end-of-life version** is still considered a vulnerability and cannot be dismissed on the mere fact that the version is no longer maintained.
-   - A report against an **archived project** is not assessed and does not get a CVE: the EF Security Team checks the report, makes the ticket public and closes it; see [Edge cases](#edge-cases).
+   - A report against an **archived or terminated project** is not assessed and does not get a CVE: the EF Security Team checks the report, makes the ticket public and closes it; see [Edge cases](#edge-cases).
 
    Whether a confirmed vulnerability gets a CVE is a separate question; see [Does this need a CVE?](#does-this-need-a-cve)
 
