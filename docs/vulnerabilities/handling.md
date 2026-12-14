@@ -178,7 +178,7 @@ Each step is tagged with who acts; see [Who's involved](#whos-involved) above.
    | Project name | required |
    | Project ID | required |
    | Versions affected | required |
-   | Package URL (PURL) | required where the project publishes packages (see below) |
+   | Package URL | required where the project publishes packages (see below) |
    | CWE | required |
    | CVSS | required |
    | Summary | required |
@@ -186,7 +186,7 @@ Each step is tagged with who acts; see [Who's involved](#whos-involved) above.
    | Credits | required (see below) |
    | CAPEC | optional, but strongly recommended |
 
-   **Package URL.** Give the [Package URL](https://github.com/package-url/purl-spec) (PURL) of each affected package, next to the affected versions. A PURL names the package the way the registry does, so that scanners and databases such as OSV.dev and the GitHub Advisory Database can match the CVE to what adopters have installed: `pkg:maven/org.eclipse.jetty/jetty-http`, `pkg:maven/org.eclipse.jgit/org.eclipse.jgit`, `pkg:pypi/eclipse-zenoh`. One PURL per affected package, without a version; the version ranges stay in *Versions affected*. Projects that publish no packages (an IDE feature, an update site, a server distribution) write *none* and name the product as usual.
+   **Package URL.** Give the Package URL of each affected package, next to the affected versions. A Package URL names the package the way the registry does, so that scanners and databases can match the CVE to what adopters have installed. One Package URL per affected package, without a version; the version ranges stay in *Versions affected*. Projects that publish no packages write *none* and name the product as usual.
 
    **Credits.** The reporter is credited by default, by the name they reported under. If the vulnerability was found by the Eclipse Foundation, the credit is **Eclipse Foundation Security Team**. Credit never goes in the CVE record description; that is a CVE program rule. People can additionally be credited in the project advisory. Rediscovery is not credited by default: where an issue has already been reported, credit goes to the first reporter.
 
@@ -339,7 +339,11 @@ The **EF Security Team** handles the CVE side: whether an ID is assigned, how ma
 
 **"We have no tagged releases; we commit straight to main."** It is still possible to identify affected code by commit or date, so this does not prevent a CVE. But tell the EF Security Team what adopters actually consume: a published artifact, a branch, a tag. If adopters have no released version to upgrade to, that is a problem worth solving independently of this report; a CVE that does not point to a fixed version is of little use to adopters.
 
-**"The project is archived."** A report against an archived project is not assessed and does not get a CVE. The EF Security Team checks the report, does not assign a project security team or look into it further, tells the reporter, and makes the ticket public and closes it. There is nobody to fix the issue and no release for adopters to upgrade to; the public ticket is the record. This is different from an **end-of-life version of an active project**, which still gets a CVE, tagged to show the version is unsupported; if a supported version is affected too, it is one CVE covering both, not two. It is also different from an active project that **cannot fix** the vulnerability: that still gets a CVE, with a note in the record that no fix is available; see [Situations that come up](#situations-that-come-up).
+**"The project is archived."** A report against an archived project is not assessed and does not get a CVE. The EF Security Team checks the report, does not assign a project security team or look into it further, tells the reporter, and makes the ticket public and closes it. There is nobody to fix the issue and no release for adopters to upgrade to; the public ticket is the record.
+
+**"The affected version is end-of-life."** An end-of-life version of an active project still gets a CVE, tagged to show the version is unsupported. If a supported version is affected too, it is one CVE covering both, not two.
+
+**"We can't fix it."** An _active_ project that cannot fix a vulnerability still gets a CVE, with a note in the record that no fix is available; see [Situations that come up](#situations-that-come-up).
 
 **"Nobody uses this."** Adoption does not define whether a vulnerability exists. If artifacts are publicly published, they are consumable by anyone, and a project cannot know all of its consumers.
 
