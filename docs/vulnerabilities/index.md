@@ -4,6 +4,7 @@
 :maxdepth: 1
 
 handling.md
+reporting.md
 embargoes.md
 advisories.md
 ```
