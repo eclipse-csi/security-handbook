@@ -15,7 +15,7 @@ SBOM generation approaches differ based on CI/CD tools of choice. At a high leve
     * Generate the SBOM file
 * Extract metadata
     * Get product version from SBOM
-* Upload the SBOM as artifact
+* Upload the SBOM to our [SBOM Registry](./registry.md)
 
 Each projects' implementation(s) of most of the steps above may vary, usually depending on:
 * product(s) ecosystem(s)
@@ -23,7 +23,7 @@ Each projects' implementation(s) of most of the steps above may vary, usually de
 * release process
 * choice of sbom generation tooling
 
-After the generation is complete, it is encouraged to upload the SBOM(s) to a Software Composition Analysis (SCA) Platform for quick analysis and risk assessment (more on how upload in the last section).
+After the generation is complete, it is encouraged to upload the SBOM(s) to a Software Composition Analysis (SCA) Platform for quick analysis and risk assessment (more on how to upload in the [last section](#how-to-upload-an-sbom-to-dependencytrack)).
 
 ### What type of SBOM to generate?
 SBOMs can be generated under different schemas, depending on the standard of choice. Some of the most popular standards are SPDX and CycloneDX. At the Eclipse Foundation, we make available our own instance of Dependency-Track as our SBOM Registry. Given Dependency-Track only supports the **CycloneDX** format, we highly encourage projects to at least generate one SBOM in this format.
@@ -40,7 +40,7 @@ As information on available tooling is scarce, we created a [Tooling Ecosystem f
 
 ### Examples
 #### Github Actions: Maven
-Below is an example of a **Github Actions workflow** `generate-maven-sbom.yml` that creates 1 SBOM **json** file for 1 **Maven** based product using the **[cyclonedx-maven-plugin](https://cyclonedx.github.io/cyclonedx-maven-plugin/)** SBOM generation plugin. The project uses **Github Releases** as their release mechanism, and their **versioning** schema is accurately reflected in the **release tags**.
+Below is an example of a **Github Actions workflow** `generate-maven-sbom.yml` that creates 1 SBOM **json** file for 1 **Maven** based product using the **[cyclonedx-maven-plugin](https://cyclonedx.github.io/cyclonedx-maven-plugin/)** SBOM generation plugin, and uploads it to our [SBOM Registry](./registry.md). The project uses **Github Releases** as their release mechanism, and their **versioning** schema is accurately reflected in the **release tags**.
 
 ```
 name: Generate Maven SBOM
@@ -60,6 +60,7 @@ on:
 env:
   JAVA_VERSION: '<java_version>'     # java version used by the product
   JAVA_DISTRO: '<java_distro>'       # java distro used by the product
+  PRODUCT_NAME: '<product_name>'     # product name as registered for upload (see below)
   PRODUCT_PATH: '<PRODUCT_PATH>'     # path within project repository for product source
   PLUGIN_VERSION: '<plugin_version>' # cyclonedx-maven-plugin version to use
   SBOM_TYPE: '<makeBom|makeAggregateBom|makePackageBom>' # cyclonedx plugin goal
@@ -70,8 +71,9 @@ permissions:
 jobs:
   generate-sbom:
     runs-on: ubuntu-latest
-    outputs:
-      project-version: ${{ steps.version.outputs.PROJECT_VERSION }}
+    permissions:
+      contents: read
+      id-token: write # required to authenticate the SBOM upload
     steps:
       - name: Extract version
         id: version
@@ -97,19 +99,18 @@ jobs:
           mvn org.cyclonedx:cyclonedx-maven-plugin:$PLUGIN_VERSION:$SBOM_TYPE -f "$PRODUCT_PATH/pom.xml"
 
       - name: Upload sbom
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: eclipse-csi/workflows/upload-sbom@d2d3dbbc0a1907f41892c1698b3c6353235c87cb # upload-sbom/v1.0.0
         with:
-          name: sbom
-          path: ${{ env.PRODUCT_PATH }}/target/bom.json
+          sbom-file: ${{ env.PRODUCT_PATH }}/target/bom.json
+          product-name: ${{ env.PRODUCT_NAME }}
+          product-version: ${{ steps.version.outputs.PROJECT_VERSION }}
 ```
 
 In addition to being automatically triggered on new releases, the workflow above supports manual runs. It allows specifying a specific branch, commit or sha value to check out the repository and generate the SBOM from.
 
 >Make sure dependencies are pinned in Github Actions workflows, as this ensures stability and security by preventing unexpected updates or potential supply chain attacks. An alternative tool that can help in with pinning to commit SHAs is [pinact](https://github.com/suzuki-shunsuke/pinact).
 
-The `project-version` output is then used in a subsequent job to upload the SBOM to our DependencyTrack instance.
-
-> **Deprecated**: The example above is written for the deprecated [`store-sbom-data`](#deprecated-upload-via-store-sbom-data) upload. With the [GitHub Actions](#github-actions) upload, the `Upload sbom` step is no longer needed, because the SBOM is uploaded directly from the same job. The version is passed to the next step as `product-version`, so it does not need to be shared across jobs as an output anymore.
+The SBOM is uploaded to our DependencyTrack instance directly from the same job, using the [`upload-sbom`](#github-actions) action. The upload requires the `id-token: write` permission and a prior upload permission request for the product name (see [Prerequisite](#prerequisite-request-upload-permission)).
 
 ### Github Actions: Other ecosystems
 We maintain a list of examples on our [Early Adopters page](./earlyadopters.md) from projects that benefited from our hands-on implementation support. As it is organized by ecosystem, with links to their SBOM generation and upload GitHub Actions workflows, these examples can provide guidance on approaches to SBOM generation within different project ecosystems. 
@@ -202,27 +203,3 @@ pipeline {
     }
 }
 ```
-
-### Deprecated: upload via `store-sbom-data`
-
-> **Deprecated**: The `store-sbom-data` workflow described below is deprecated in favor of the PIA-based [GitHub Actions](#github-actions) upload above, which uploads directly from the workflow instead of relying on Otterdog to pick up artifacts. Existing users are encouraged to migrate; the migration is expected to require minimal effort. Do not use this integration for new setups.
-
-This integration requires a `parentProject` ID, provisioned by the EF Security Team upon request in [HelpDesk](https://gitlab.eclipse.org/eclipsefdn/helpdesk/-/issues).
-
-Simply append the below snippet at the end of the SBOM generation workflow. Make sure the job that generates the SBOM has the name `generate-sbom` and outputs `project-version` with the version of the product.
-
-```
-  store-sbom-data: 
-    needs: ['generate-sbom']
-    uses: eclipse-csi/workflows/.github/workflows/store-sbom-data.yml@main
-    with:
-      projectName: '<product_name>' # product name as will be shown in DependencyTrack
-      projectVersion: ${{ needs.generate-sbom.outputs.project-version }}
-      bomArtifact: '<artifact_name>' # name from upload in generate-sbom job
-      bomFilename: 'bom.json'
-      parentProject: '<parentProject_ID>' # provisioned by us in step 1
-```
-
-> **Note**: Although SBOM entries may share the same name (`projectName`) across multiple projects, due to Dependency-Track limitations, UI issues might appear (see [this issue](https://gitlab.eclipse.org/eclipsefdn/helpdesk/-/issues/6956) for more details). We highly encourage using project specific `projectName` values. For example, instead of using `milestone` as a name for your project SBOMs, consider choosing a unique value, such as `<project>-milestone`.
-
-`store-sbom-data` stores the SBOM and additional metadata in a predefined format. Otterdog picks the artifacts up upon workflow completion and automatically uploads the SBOM to the DependencyTrack instance.
